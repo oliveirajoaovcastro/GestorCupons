@@ -126,4 +126,38 @@ public class CupomService : ICupomService
         if (dataFimVigencia.HasValue && dataFimVigencia.Value < dataInicioVigencia)
             throw new ArgumentException("A data de fim da vigência deve ser posterior à data de início.");
     }
+    
+    public ValidarCupomResponse ValidarCupom(ValidarCupomRequest request)
+    {
+        if (string.IsNullOrWhiteSpace(request.Codigo))
+            throw new ArgumentException("O código do cupom é obrigatório.");
+
+        if (request.IdAgencia <= 0)
+            throw new ArgumentException("O ID da agência deve ser maior que zero.");
+
+        var codigoLimpo = request.Codigo.Trim().ToUpperInvariant();
+        var cupom = _cupomRepository.ObterPorCodigo(codigoLimpo);
+
+        if (cupom is null)
+            throw new ArgumentException("Cupom não encontrado.");
+
+        if (cupom.IdAgencia != request.IdAgencia)
+            throw new ArgumentException("Este cupom não é válido para a agência informada.");
+
+        var hoje = DateTime.Now.Date;
+
+        if (hoje < cupom.DataInicioVigencia.Date)
+            throw new ArgumentException($"Este cupom só será válido a partir de {cupom.DataInicioVigencia:dd/MM/yyyy}.");
+
+        if (cupom.DataFimVigencia.HasValue && hoje > cupom.DataFimVigencia.Value.Date)
+            throw new ArgumentException("Este cupom está expirado.");
+
+        return new ValidarCupomResponse
+        {
+            Valido = true,
+            Codigo = cupom.Codigo,
+            PercentualDesconto = cupom.PercentualDesconto,
+            Mensagem = "Cupom válido para uso."
+        };
+    }
 }

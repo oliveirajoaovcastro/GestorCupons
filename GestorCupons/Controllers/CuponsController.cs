@@ -64,7 +64,7 @@ public class CuponsController : ControllerBase
             return BadRequest(new { erro = ex.Message });
         }
     }
-
+    
     [HttpDelete("deletar-cupom/{id}")]
     public IActionResult DeletarCupom(int id)
     {
@@ -75,4 +75,19 @@ public class CuponsController : ControllerBase
 
         return NoContent();
     }
+
+    [HttpPost("validar-cupom")]
+    public IActionResult ValidarCupom([FromBody] ValidarCupomRequest request)
+    {
+        try
+        {
+            var resultado = _cupomService.ValidarCupom(request);
+            return Ok(resultado);
+        }
+        catch (ArgumentException ex)
+        {
+            return BadRequest(new { erro = ex.Message });
+        }
+    }
+
 }

@@ -10,4 +10,5 @@ public interface ICupomService
     Cupom? ObterPorId(int id);
     Cupom? AtualizarCupom(int id, AtualizarCupomRequest request);
     bool DeletarCupom(int id);
+    ValidarCupomResponse ValidarCupom(ValidarCupomRequest request);
 }
